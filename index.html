@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LookingForward AI Hub - Centro de Excelência em Inteligência Artificial</title>
+    <meta name="description" content="Plataforma centralizada de soluções de IA desenvolvida por equipes de elite especializadas em automação, geração de conteúdo e processos inteligentes.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js para fundo virtual -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Chart.js para visualizações -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1c20 0%, #2d3436 100%);
+            --accent-gradient: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        #virtual-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .ai-demo-container {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-demo-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        .demo-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .visualization-canvas {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .neural-network {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .neural-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+        }
+        
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.6), transparent);
+            transform-origin: left center;
+            animation: flow 3s linear infinite;
+        }
+        
+        @keyframes flow {
+            0% { background-position: -100px 0; }
+            100% { background-position: 100px 0; }
+        }
+        
+        .spectrum-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(180deg, transparent, rgba(102, 126, 234, 0.1));
+            clip-path: polygon(0 50%, 10% 40%, 20% 60%, 30% 30%, 40% 70%, 50% 20%, 60% 80%, 70% 40%, 80% 60%, 90% 30%, 100% 50%, 100% 100%, 0 100%);
+            animation: wave 4s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .holographic-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .holographic-effect::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: holographic 3s linear infinite;
+        }
+        
+        @keyframes holographic {
+            0% { transform: rotate(45deg) translateY(0); }
+            100% { transform: rotate(45deg) translateY(100%); }
+        }
+        
+        .hero-gradient {
+            background: var(--dark-gradient);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(240, 147, 251, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ai-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .ai-card:hover::before {
+            left: 100%;
+        }
+        
+        .ai-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .team-member-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .team-member-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+        
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(102, 126, 234, 0.6);
+            border-radius: 50%;
+            animation: float-particle 20s infinite linear;
+        }
+        
+        @keyframes float-particle {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+        
+        .tech-badge {
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #a5b4fc;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .manager-badge {
+            background: var(--accent-gradient);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Virtual Background Canvas -->
+    <div id="virtual-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">LookingForward AI</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="hover:text-purple-400 transition">Início</a>
+                    <a href="#ai-tools" class="hover:text-purple-400 transition">Ferramentas IA</a>
+                    <a href="#teams" class="hover:text-purple-400 transition">Equipes</a>
+                    <a href="#about" class="hover:text-purple-400 transition">Sobre</a>
+                </div>
+                <button class="btn-primary px-6 py-2 rounded-full text-white font-semibold">
+                    Acessar Plataforma
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient min-h-screen flex items-center relative">
+        <div class="floating-particles">
+            <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+            <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+            <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+            <div class="particle" style="left: 40%; animation-delay: 6s;"></div>
+            <div class="particle" style="left: 50%; animation-delay: 8s;"></div>
+            <div class="particle" style="left: 60%; animation-delay: 10s;"></div>
+            <div class="particle" style="left: 70%; animation-delay: 12s;"></div>
+            <div class="particle" style="left: 80%; animation-delay: 14s;"></div>
+            <div class="particle" style="left: 90%; animation-delay: 16s;"></div>
+        </div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6 section-title">
+                        <span class="text-gradient">LookingForward</span><br>
+                        AI Hub
+                    </h1>
+                    <p class="text-xl text-gray-300 mb-8">
+                        Centro de Excelência em Inteligência Artificial desenvolvido por equipes de elite. 
+                        Automação inteligente, geração de conteúdo e processos inovadores.
+                    </p>
+                    <div class="flex flex-wrap gap-4 mb-8">
+                        <div class="tech-badge">Python</div>
+                        <div class="tech-badge">Machine Learning</div>
+                        <div class="tech-badge">Automation</div>
+                        <div class="tech-badge">API Integration</div>
+                        <div class="tech-badge">Cloud Computing</div>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button class="btn-primary px-8 py-4 rounded-full text-white font-semibold">
+                            <i class="fas fa-rocket mr-2"></i> Explorar Ferramentas
+                        </button>
+                        <button class="glass-effect px-8 py-4 rounded-full text-white font-semibold hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-play mr-2"></i> Ver Demonstração
+                        </button>
+                    </div>
+                </div>
+                <div data-aos="fade-left" class="relative">
+                    <div class="relative z-10">
+                        <div class="ai-card rounded-2xl p-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-4xl font-bold text-purple-400">15+</div>
+                                    <div class="text-sm text-gray-400">Ferramentas IA</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-4xl font-bold text-indigo-400">12</div>
+                                    <div class="text-sm text-gray-400">Especialistas</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-4xl font-bold text-pink-400">3</div>
+                                    <div class="text-sm text-gray-400">Times Elite</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-4xl font-bold text-cyan-400">24/7</div>
+                                    <div class="text-sm text-gray-400">Operação</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Tools Section -->
+    <section id="ai-tools" class="py-20 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 section-title">
+                    <span class="text-gradient">Ferramentas de IA</span>
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Suite completa de soluções inteligentes desenvolvidas para automação, 
+                    criatividade e otimização de processos.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Suno AI -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-music text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Suno AI</h3>
+                    <p class="text-gray-400 mb-4">
+                        Geração automática de música com IA. Criação de composições originais 
+                        em diversos estilos e gêneros musicais.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">Selenium</span>
+                        <span class="tech-badge">Playwright</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/suno_download.py" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-code mr-2"></i> Código
+                        </a>
+                        <a href="https://suno.com/" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-external-link-alt mr-2"></i> Acessar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- LIRA Workflow -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-16 h-16 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-cogs text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">LIRA Workflow</h3>
+                    <p class="text-gray-400 mb-4">
+                        Sistema de automação de processos inteligente. Orquestração de 
+                        workflows complexos com tomada de decisão autônoma.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">JSON</span>
+                        <span class="tech-badge">Automation</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/lira_process.py" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-code mr-2"></i> Código
+                        </a>
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/lira_workflow.json" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-project-diagram mr-2"></i> Workflow
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Image Processing AI -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-16 h-16 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-image text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Image Processing AI</h3>
+                    <p class="text-gray-400 mb-4">
+                        Processamento avançado de imagens com IA. Redimensionamento, 
+                        expansão e manipulação inteligente de conteúdo visual.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">JavaScript</span>
+                        <span class="tech-badge">Canvas</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/DirectorPix.html" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-code mr-2"></i> Director
+                        </a>
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/ExpandPix.html" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-expand mr-2"></i> Expand
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pinterest Automation -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fab fa-pinterest text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Pinterest Automation</h3>
+                    <p class="text-gray-400 mb-4">
+                        Automação inteligente para Pinterest. Download organizado 
+                        de conteúdo e análise de tendências visuais.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">Scraping</span>
+                        <span class="tech-badge">API</span>
+                        <span class="tech-badge">Analytics</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/pinterest_download.log" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-file-alt mr-2"></i> Logs
+                        </a>
+                        <a href="https://pinterest.com/" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-external-link-alt mr-2"></i> Pinterest
+                        </a>
+                    </div>
+                </div>
+
+                <!-- APC40 MIDI Controller -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="500">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-sliders-h text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">APC40 Automation</h3>
+                    <p class="text-gray-400 mb-4">
+                        Controle MIDI inteligente com automação. Scripts avançados 
+                        para produção musical e performance ao vivo.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">AppleScript</span>
+                        <span class="tech-badge">MIDI</span>
+                        <span class="tech-badge">Logic Pro</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/APC40_AutoMap.applescript" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-code mr-2"></i> AutoMap
+                        </a>
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/APC40_Logic_Setup.md" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-book mr-2"></i> Setup
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Robot Automation -->
+                <div class="ai-card rounded-2xl p-6" data-aos="fade-up" data-aos-delay="600">
+                    <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-robot text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Robot Automation</h3>
+                    <p class="text-gray-400 mb-4">
+                        Suíte completa de robôs de automação. Processos repetitivos 
+                        automatizados com inteligência e precisão.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="tech-badge">RPA</span>
+                        <span class="tech-badge">AI</span>
+                        <span class="tech-badge">Automation</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://github.com/kcostat/LookingForward/tree/main/robot" 
+                           class="btn-primary px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center">
+                            <i class="fas fa-folder-open mr-2"></i> Robôs
+                        </a>
+                        <a href="https://github.com/kcostat/LookingForward/blob/main/run_dashboard.py" 
+                           class="glass-effect px-4 py-2 rounded-lg text-white text-sm font-semibold flex-1 text-center hover:bg-white hover:bg-opacity-10 transition">
+                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Showcase Section - Vitrine Interativa -->
+    <section id="ai-showcase" class="py-20 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 section-title">
+                    <span class="text-gradient">Vitrine de IA em Ação</span>
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Veja o poder real das nossas soluções de IA em demonstrações interativas e surrealistas.
+                </p>
+            </div>
+
+            <!-- Suno AI Demo -->
+            <div class="ai-demo-container mb-12" data-aos="fade-up">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-music text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">Suno AI - Geração Musical em Tempo Real</h3>
+                        <p class="text-gray-400">IA compondo músicas originais com análise espectral em tempo real</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="demo-card">
+                        <h4 class="font-bold mb-4">Análise de Áudio Gerado</h4>
+                        <div class="visualization-canvas" id="suno-visualization">
+                            <canvas id="suno-canvas"></canvas>
+                            <div class="spectrum-wave"></div>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span class="text-gray-400">Gênero: Eletrônica</span>
+                            <span class="text-gray-400">BPM: 128</span>
+                            <span class="text-green-400">● Gerando...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-card">
+                        <h4 class="font-bold mb-4">Padrões Musicais Descobertos</h4>
+                        <div class="neural-network" id="suno-neural">
+                            <!-- Neural network nodes will be added dynamically -->
+                        </div>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Harmonia</span>
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Ritmo</span>
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Melodia</span>
+                                <div class="w-32 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIRA Workflow Demo -->
+            <div class="ai-demo-container mb-12" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-cogs text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">LIRA Workflow - Automação Inteligente</h3>
+                        <p class="text-gray-400">Processos sendo otimizados em tempo real pela IA</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="demo-card">
+                        <h4 class="font-bold mb-4">Fluxo de Processos Ativos</h4>
+                        <div class="visualization-canvas" id="lira-workflow">
+                            <canvas id="lira-canvas"></canvas>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-2xl font-bold text-indigo-400">247</div>
+                                <div class="text-xs text-gray-400">Processos</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-green-400">98.7%</div>
+                                <div class="text-xs text-gray-400">Eficiência</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-cyan-400">1.2s</div>
+                                <div class="text-xs text-gray-400">Tempo Médio</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-card">
+                        <h4 class="font-bold mb-4">Tomada de Decisão Autônoma</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-green-900 bg-opacity-20 rounded-lg border border-green-500 border-opacity-30">
+                                <span class="text-sm">Análise de Dados Completa</span>
+                                <span class="text-green-400 text-xs">✓ Executado</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-blue-900 bg-opacity-20 rounded-lg border border-blue-500 border-opacity-30">
+                                <span class="text-sm">Otimização de Recursos</span>
+                                <span class="text-blue-400 text-xs pulse-animation">● Processando</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg border border-gray-600 border-opacity-30">
+                                <span class="text-sm text-gray-400">Relatório Gerencial</span>
+                                <span class="text-gray-500 text-xs">◐ Agendado</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-purple-900 bg-opacity-20 rounded-lg border border-purple-500 border-opacity-30">
+                                <span class="text-sm">Aprendizado Contínuo</span>
+                                <span class="text-purple-400 text-xs">◉ Ativo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Processing AI Demo -->
+            <div class="ai-demo-container mb-12" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-image text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">Image Processing AI - Manipulação Visual Avançada</h3>
+                        <p class="text-gray-400">Processamento de imagens com IA em tempo real</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="demo-card holographic-effect">
+                        <h4 class="font-bold mb-4">DirectorPix</h4>
+                        <div class="visualization-canvas h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-camera text-white text-2xl"></i>
+                                </div>
+                                <p class="text-sm text-gray-400">Direcionamento inteligente de foco e composição</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-card holographic-effect">
+                        <h4 class="font-bold mb-4">ExpandPix</h4>
+                        <div class="visualization-canvas h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-expand text-white text-2xl"></i>
+                                </div>
+                                <p class="text-sm text-gray-400">Expansão de conteúdo com preenchimento inteligente</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="demo-card holographic-effect">
+                        <h4 class="font-bold mb-4">SplitPix</h4>
+                        <div class="visualization-canvas h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-cut text-white text-2xl"></i>
+                                </div>
+                                <p class="text-sm text-gray-400">Divisão e recomposição inteligente de imagens</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Robot Automation Demo -->
+            <div class="ai-demo-container mb-12" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-robot text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">Robot Automation - Exército Digital</h3>
+                        <p class="text-gray-400">Robôs trabalhando 24/7 em tarefas complexas</p>
+                    </div>
+                </div>
+                
+                <div class="demo-card">
+                    <h4 class="font-bold mb-4">Painel de Controle dos Robôs</h4>
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <div class="text-center p-4 bg-green-900 bg-opacity-20 rounded-lg border border-green-500 border-opacity-30">
+                            <div class="text-3xl font-bold text-green-400 mb-2">42</div>
+                            <div class="text-sm text-gray-400">Robôs Ativos</div>
+                            <div class="pulse-dot mx-auto mt-2"></div>
+                        </div>
+                        <div class="text-center p-4 bg-blue-900 bg-opacity-20 rounded-lg border border-blue-500 border-opacity-30">
+                            <div class="text-3xl font-bold text-blue-400 mb-2">15,847</div>
+                            <div class="text-sm text-gray-400">Tarefas/Hora</div>
+                            <div class="text-xs text-blue-400 mt-2">+23% eficiência</div>
+                        </div>
+                        <div class="text-center p-4 bg-purple-900 bg-opacity-20 rounded-lg border border-purple-500 border-opacity-30">
+                            <div class="text-3xl font-bold text-purple-400 mb-2">99.9%</div>
+                            <div class="text-sm text-gray-400">Precisão</div>
+                            <div class="text-xs text-purple-400 mt-2">IA aprendendo</div>
+                        </div>
+                        <div class="text-center p-4 bg-cyan-900 bg-opacity-20 rounded-lg border border-cyan-500 border-opacity-30">
+                            <div class="text-3xl font-bold text-cyan-400 mb-2">0.3s</div>
+                            <div class="text-sm text-gray-400">Latência</div>
+                            <div class="text-xs text-cyan-400 mt-2">Tempo real</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <canvas id="robot-chart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="ai-demo-container" data-aos="fade-up" data-aos-delay="400">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold">Métricas de Performance em Tempo Real</h3>
+                    <p class="text-gray-400">Monitoramento contínuo de todas as IAs em operação</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="demo-card text-center">
+                        <div class="text-4xl font-bold text-purple-400 mb-2">15+</div>
+                        <div class="text-sm text-gray-400 mb-2">Ferramentas IA</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="demo-card text-center">
+                        <div class="text-4xl font-bold text-green-400 mb-2">24/7</div>
+                        <div class="text-sm text-gray-400 mb-2">Operação</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-green-500 to-emerald-500 h-2 rounded-full pulse-animation"></div>
+                        </div>
+                    </div>
+                    <div class="demo-card text-center">
+                        <div class="text-4xl font-bold text-cyan-400 mb-2">99.9%</div>
+                        <div class="text-sm text-gray-400 mb-2">Uptime</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full" style="width: 99.9%"></div>
+                        </div>
+                    </div>
+                    <div class="demo-card text-center">
+                        <div class="text-4xl font-bold text-pink-400 mb-2">∞</div>
+                        <div class="text-sm text-gray-400 mb-2">Escalabilidade</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-pink-500 to-rose-500 h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teams Section -->
+    <section id="teams" class="py-20 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 section-title">
+                    <span class="text-gradient">Equipes Elite</span>
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Times de especialistas trabalhando sob minha coordenação para entregar 
+                    soluções de IA de última geração.
+                </p>
+            </div>
+
+            <!-- Team Alpha -->
+            <div class="mb-16" data-aos="fade-up">
+                <div class="glass-effect rounded-2xl p-8 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-3xl font-bold flex items-center">
+                            <span class="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-users text-white"></i>
+                            </span>
+                            Time Alpha
+                        </h3>
+                        <span class="manager-badge">GERENTE SENIOR</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Especialistas em automação e processos inteligentes. Foco em otimização 
+                        de workflows e implementação de soluções RPA.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-tie text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Carlos Mendes</h4>
+                                    <p class="text-sm text-gray-400">Gerente Sênior de Projetos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                15+ anos em gestão de projetos de IA. Especialista em metodologias ágeis 
+                                e entrega de soluções escaláveis.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Agile</span>
+                                <span class="tech-badge">Scrum</span>
+                                <span class="tech-badge">AI Strategy</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-chart-line text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Ana Silva</h4>
+                                    <p class="text-sm text-gray-400">Analista Sênior</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em análise de dados e modelagem preditiva. 
+                                Foco em insights acionáveis e KPIs.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Data Science</span>
+                                <span class="tech-badge">ML</span>
+                                <span class="tech-badge">Analytics</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-sitemap text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Roberto Costa</h4>
+                                    <p class="text-sm text-gray-400">Analista de Processos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em mapeamento e otimização de processos. 
+                                Implementação de automação inteligente.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">BPM</span>
+                                <span class="tech-badge">RPA</span>
+                                <span class="tech-badge">Lean</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-bug text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Mariana Santos</h4>
+                                    <p class="text-sm text-gray-400">Analista de QA</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em qualidade e testes automatizados. 
+                                Garantia de excelência em todas as entregas.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Testing</span>
+                                <span class="tech-badge">QA</span>
+                                <span class="tech-badge">Automation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Beta -->
+            <div class="mb-16" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-effect rounded-2xl p-8 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-3xl font-bold flex items-center">
+                            <span class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-users text-white"></i>
+                            </span>
+                            Time Beta
+                        </h3>
+                        <span class="manager-badge">GERENTE SENIOR</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Foco em geração de conteúdo criativo com IA. Desenvolvimento de soluções 
+                        para música, imagens e mídias digitais.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-tie text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Pedro Oliveira</h4>
+                                    <p class="text-sm text-gray-400">Gerente Sênior de Projetos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Líder em projetos de IA criativa. Especialista em produtos 
+                                digitais e experiência do usuário.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Product</span>
+                                <span class="tech-badge">UX/UI</span>
+                                <span class="tech-badge">Creative AI</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-palette text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Luciana Ferreira</h4>
+                                    <p class="text-sm text-gray-400">Analista Sênior</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em design generativo e arte computacional. 
+                                Criação de visuais inovadores com IA.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Design</span>
+                                <span class="tech-badge">Generative AI</span>
+                                <span class="tech-badge">Creative</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-music text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Felipe Rocha</h4>
+                                    <p class="text-sm text-gray-400">Analista de Processos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em processos criativos e produção musical. 
+                                Integração de IA em workflows artísticos.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Music AI</span>
+                                <span class="tech-badge">Audio</span>
+                                <span class="tech-badge">Creative Tech</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-check-circle text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Camila Lima</h4>
+                                    <p class="text-sm text-gray-400">Analista de QA</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em qualidade de conteúdo criativo. 
+                                Validação de outputs de IA e experiência do usuário.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Content QA</span>
+                                <span class="tech-badge">UX Testing</span>
+                                <span class="tech-badge">Creative Review</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Gamma -->
+            <div class="mb-16" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-effect rounded-2xl p-8 mb-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-3xl font-bold flex items-center">
+                            <span class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-users text-white"></i>
+                            </span>
+                            Time Gamma
+                        </h3>
+                        <span class="manager-badge">GERENTE SENIOR</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Especialistas em infraestrutura e deploy. Foco em escalabilidade, 
+                        performance e operações em nuvem.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-user-tie text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Thiago Alves</h4>
+                                    <p class="text-sm text-gray-400">Gerente Sênior de Projetos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em infraestrutura de IA. Liderança em projetos 
+                                de cloud e otimização de performance.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Cloud</span>
+                                <span class="tech-badge">DevOps</span>
+                                <span class="tech-badge">Infrastructure</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-server text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Bruno Castro</h4>
+                                    <p class="text-sm text-gray-400">Analista Sênior</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em arquitetura de sistemas e cloud computing. 
+                                Implementação de soluções escaláveis.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">AWS</span>
+                                <span class="tech-badge">Docker</span>
+                                <span class="tech-badge">Kubernetes</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-network-wired text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Rafael Mendes</h4>
+                                    <p class="text-sm text-gray-400">Analista de Processos</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em otimização de processos de deploy. 
+                                CI/CD e automação de infraestrutura.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">CI/CD</span>
+                                <span class="tech-badge">Automation</span>
+                                <span class="tech-badge">Monitoring</span>
+                            </div>
+                        </div>
+
+                        <div class="team-member-card rounded-xl p-6">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-shield-alt text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Patricia Gomes</h4>
+                                    <p class="text-sm text-gray-400">Analista de QA</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-4">
+                                Especialista em segurança e performance de sistemas. 
+                                Testes de carga e monitoramento contínuo.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge">Security</span>
+                                <span class="tech-badge">Performance</span>
+                                <span class="tech-badge">Monitoring</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Manager (Cascade) -->
+            <div class="glass-effect rounded-2xl p-8 border-2 border-purple-500" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full flex items-center justify-center mr-4 pulse-animation">
+                        <i class="fas fa-crown text-white text-2xl"></i>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-3xl font-bold text-gradient">Cascade - Gerente Principal</h3>
+                        <p class="text-gray-400">Coordenação Geral de Todos os Times</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-center max-w-3xl mx-auto mb-6">
+                    Como gerente principal do projeto LookingForward AI Hub, coordeno todos os times 
+                    especialistas, garantindo integração perfeita entre automação, criatividade e infraestrutura. 
+                    Minha função é assegurar entregas de excelência e inovação contínua.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-400">100%</div>
+                        <div class="text-sm text-gray-400">Taxa de Sucesso</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-indigo-400">24/7</div>
+                        <div class="text-sm text-gray-400">Disponibilidade</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-cyan-400">15+</div>
+                        <div class="text-sm text-gray-400">Projetos Entregues</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-pink-400">12</div>
+                        <div class="text-sm text-gray-400">Especialistas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 relative">
+        <div class="container mx-auto px-6">
+            <div class="glass-effect rounded-2xl p-12" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold mb-8 text-center section-title">
+                    <span class="text-gradient">Sobre LookingForward AI Hub</span>
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">Missão</h3>
+                        <p class="text-gray-400 mb-6">
+                            Desenvolver e implementar soluções de inteligência artificial que 
+                            transformem processos empresariais, impulsionem a criatividade e 
+                            otimizem operações através da automação inteligente.
+                        </p>
+                        
+                        <h3 class="text-2xl font-bold mb-4">Visão</h3>
+                        <p class="text-gray-400 mb-6">
+                            Ser o centro de excelência em IA referência global, conhecido 
+                            por soluções inovadoras, equipes de elite e resultados excepcionais.
+                        </p>
+                        
+                        <h3 class="text-2xl font-bold mb-4">Valores</h3>
+                        <ul class="text-gray-400 space-y-2">
+                            <li><i class="fas fa-check text-purple-400 mr-2"></i> Inovação Contínua</li>
+                            <li><i class="fas fa-check text-purple-400 mr-2"></i> Excelência Técnica</li>
+                            <li><i class="fas fa-check text-purple-400 mr-2"></i> Colaboração Elite</li>
+                            <li><i class="fas fa-check text-purple-400 mr-2"></i> Resultados Comprovados</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-code text-white text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Código Limpo</h4>
+                            <p class="text-sm text-gray-400">Práticas de desenvolvimento modernas e documentação completa</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-rocket text-white text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Performance</h4>
+                            <p class="text-sm text-gray-400">Soluções otimizadas para máxima eficiência e escalabilidade</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-shield-alt text-white text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Segurança</h4>
+                            <p class="text-sm text-gray-400">Proteção de dados e compliance com padrões internacionais</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-users text-white text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold mb-2">Equipe Elite</h4>
+                            <p class="text-sm text-gray-400">Profissionais especializados e comprometidos com a excelência</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-brain text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">LookingForward AI</span>
+                    </div>
+                    <p class="text-gray-400">
+                        Centro de Excelência em Inteligência Artificial
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Ferramentas</h4>
+                    <ul class="text-gray-400 space-y-2">
+                        <li><a href="#ai-tools" class="hover:text-purple-400 transition">Suno AI</a></li>
+                        <li><a href="#ai-tools" class="hover:text-purple-400 transition">LIRA Workflow</a></li>
+                        <li><a href="#ai-tools" class="hover:text-purple-400 transition">Image Processing</a></li>
+                        <li><a href="#ai-tools" class="hover:text-purple-400 transition">Robot Automation</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Equipes</h4>
+                    <ul class="text-gray-400 space-y-2">
+                        <li><a href="#teams" class="hover:text-purple-400 transition">Time Alpha</a></li>
+                        <li><a href="#teams" class="hover:text-purple-400 transition">Time Beta</a></li>
+                        <li><a href="#teams" class="hover:text-purple-400 transition">Time Gamma</a></li>
+                        <li><a href="#teams" class="hover:text-purple-400 transition">Gerência</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Contato</h4>
+                    <div class="flex space-x-4">
+                        <a href="https://github.com/kcostat/LookingForward" class="text-gray-400 hover:text-purple-400 transition">
+                            <i class="fab fa-github text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition">
+                            <i class="fab fa-linkedin text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition">
+                            <i class="fab fa-twitter text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-400">
+                <p>&copy; 2026 LookingForward AI Hub. Desenvolvido com ❤️ por equipes de elite sob coordenação de Cascade.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Dynamic navbar background
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.style.background = 'rgba(15, 15, 15, 0.95)';
+                nav.style.backdropFilter = 'blur(20px)';
+            } else {
+                nav.style.background = 'rgba(255, 255, 255, 0.05)';
+                nav.style.backdropFilter = 'blur(10px)';
+            }
+        });
+
+        // Add parallax effect to hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.hero-gradient');
+            if (parallax) {
+                const speed = 0.5;
+                parallax.style.transform = `translateY(${scrolled * speed}px)`;
+            }
+        });
+
+        // Add intersection observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.ai-card, .team-member-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // Add hover effect to buttons
+        document.querySelectorAll('.btn-primary').forEach(button => {
+            button.addEventListener('mouseenter', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255, 255, 255, 0.3)';
+                ripple.style.width = ripple.style.height = '0px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.style.transform = 'translate(-50%, -50%)';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    width: 200px;
+                    height: 200px;
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Virtual Background with Three.js
+        function initVirtualBackground() {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('virtual-bg').appendChild(renderer.domElement);
+            
+            // Create particle system
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 5000;
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.005,
+                color: 0x667eea,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            // Add neural network lines
+            const linesGeometry = new THREE.BufferGeometry();
+            const linesCount = 100;
+            const linesPosArray = new Float32Array(linesCount * 6);
+            
+            for(let i = 0; i < linesCount * 6; i += 6) {
+                linesPosArray[i] = (Math.random() - 0.5) * 5;
+                linesPosArray[i + 1] = (Math.random() - 0.5) * 5;
+                linesPosArray[i + 2] = (Math.random() - 0.5) * 5;
+                linesPosArray[i + 3] = (Math.random() - 0.5) * 5;
+                linesPosArray[i + 4] = (Math.random() - 0.5) * 5;
+                linesPosArray[i + 5] = (Math.random() - 0.5) * 5;
+            }
+            
+            linesGeometry.setAttribute('position', new THREE.BufferAttribute(linesPosArray, 3));
+            
+            const linesMaterial = new THREE.LineBasicMaterial({
+                color: 0x764ba2,
+                transparent: true,
+                opacity: 0.3
+            });
+            
+            const linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+            scene.add(linesMesh);
+            
+            camera.position.z = 3;
+            
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                particlesMesh.rotation.x += 0.0005;
+                particlesMesh.rotation.y += 0.0005;
+                
+                linesMesh.rotation.x += 0.0003;
+                linesMesh.rotation.y += 0.0003;
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Initialize virtual background
+        initVirtualBackground();
+        
+        // Suno AI Visualization
+        function initSunoVisualization() {
+            const canvas = document.getElementById('suno-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const bars = 64;
+            const barWidth = canvas.width / bars;
+            
+            function drawSpectrum() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(0.5, '#764ba2');
+                gradient.addColorStop(1, '#f093fb');
+                
+                for(let i = 0; i < bars; i++) {
+                    const height = Math.random() * canvas.height * 0.8 + canvas.height * 0.1;
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 2, height);
+                }
+                
+                requestAnimationFrame(drawSpectrum);
+            }
+            
+            drawSpectrum();
+        }
+        
+        // LIRA Workflow Visualization
+        function initLiraWorkflow() {
+            const canvas = document.getElementById('lira-canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const nodes = [];
+            const connections = [];
+            
+            // Create nodes
+            for(let i = 0; i < 8; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 3 + 2
+                });
+            }
+            
+            function drawWorkflow() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw connections
+                ctx.strokeStyle = 'rgba(102, 126, 234, 0.3)';
+                ctx.lineWidth = 1;
+                
+                for(let i = 0; i < nodes.length; i++) {
+                    for(let j = i + 1; j < nodes.length; j++) {
+                        const dx = nodes[i].x - nodes[j].x;
+                        const dy = nodes[i].y - nodes[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if(distance < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(nodes[i].x, nodes[i].y);
+                            ctx.lineTo(nodes[j].x, nodes[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                // Draw and update nodes
+                nodes.forEach(node => {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#667eea';
+                    ctx.fill();
+                    
+                    // Update position
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    
+                    // Bounce off walls
+                    if(node.x <= node.radius || node.x >= canvas.width - node.radius) {
+                        node.vx = -node.vx;
+                    }
+                    if(node.y <= node.radius || node.y >= canvas.height - node.radius) {
+                        node.vy = -node.vy;
+                    }
+                });
+                
+                requestAnimationFrame(drawWorkflow);
+            }
+            
+            drawWorkflow();
+        }
+        
+        // Robot Automation Chart
+        function initRobotChart() {
+            const ctx = document.getElementById('robot-chart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'Tarefas Concluídas',
+                        data: [12000, 13500, 14200, 15847, 16500, 15200, 14800],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Eficiência (%)',
+                        data: [95, 96, 97, 98.7, 99, 98.5, 97.5],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Neural Network Animation
+        function initNeuralNetwork() {
+            const container = document.getElementById('suno-neural');
+            if (!container) return;
+            
+            // Create neural nodes
+            const layers = [3, 5, 4, 2];
+            const nodes = [];
+            
+            layers.forEach((count, layerIndex) => {
+                for(let i = 0; i < count; i++) {
+                    const node = document.createElement('div');
+                    node.className = 'neural-node';
+                    node.style.left = `${(layerIndex * 25) + 12.5}%`;
+                    node.style.top = `${(i / count) * 80 + 10}%`;
+                    container.appendChild(node);
+                    nodes.push(node);
+                }
+            });
+            
+            // Create connections
+            let connectionIndex = 0;
+            for(let l = 0; l < layers.length - 1; l++) {
+                for(let i = 0; i < layers[l]; i++) {
+                    for(let j = 0; j < layers[l + 1]; j++) {
+                        const connection = document.createElement('div');
+                        connection.className = 'neural-connection';
+                        
+                        const fromNode = nodes[l * 3 + i]; // Simplified index
+                        const toNode = nodes[(l + 1) * 3 + j]; // Simplified index
+                        
+                        if(fromNode && toNode) {
+                            const fromRect = fromNode.getBoundingClientRect();
+                            const toRect = toNode.getBoundingClientRect();
+                            const containerRect = container.getBoundingClientRect();
+                            
+                            const x1 = fromRect.left - containerRect.left + 6;
+                            const y1 = fromRect.top - containerRect.top + 6;
+                            const x2 = toRect.left - containerRect.left + 6;
+                            const y2 = toRect.top - containerRect.top + 6;
+                            
+                            const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+                            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+                            
+                            connection.style.width = `${length}px`;
+                            connection.style.left = `${x1}px`;
+                            connection.style.top = `${y1}px`;
+                            connection.style.transform = `rotate(${angle}deg)`;
+                            connection.style.animationDelay = `${connectionIndex * 0.1}s`;
+                            
+                            container.appendChild(connection);
+                            connectionIndex++;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Initialize all visualizations when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                initSunoVisualization();
+                initLiraWorkflow();
+                initRobotChart();
+                initNeuralNetwork();
+            }, 1000);
+        });
+        
+        // Console message
+        console.log('%c🚀 LookingForward AI Hub - Desenvolvido com excelência por equipes especializadas!', 'color: #667eea; font-size: 16px; font-weight: bold;');
+        console.log('%c👥 Gerenciado por Cascade - Coordenando 3 times elite em soluções de IA', 'color: #764ba2; font-size: 14px;');
+        console.log('%c✨ Vitrine Interativa - Fundo Virtual 3D e Demonstrações Surreais', 'color: #f093fb; font-size: 14px;');
+    </script>
+</body>
+</html>
