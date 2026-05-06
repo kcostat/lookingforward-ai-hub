@@ -271,7 +271,7 @@
                     </a>
                     <span class="status-indicator status-ready"></span>
                     <span class="text-sm">IAs Prontas</span>
-                    <button class="btn-demo px-6 py-2 rounded-full text-white font-semibold text-sm">
+                    <button class="btn-demo px-6 py-2 rounded-full text-white font-semibold text-sm" onclick="shareLab()">
                         <i class="fas fa-share-alt mr-2"></i> Compartilhar
                     </button>
                 </div>
@@ -429,16 +429,16 @@
                     </div>
                     
                     <div class="mt-4 grid grid-cols-2 gap-2">
-                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition" onclick="applyImageFilter('enhance')">
                             <i class="fas fa-magic mr-2"></i>Enhance
                         </button>
-                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition" onclick="applyImageFilter('stylize')">
                             <i class="fas fa-palette mr-2"></i>Estilizar
                         </button>
-                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition" onclick="applyImageFilter('expand')">
                             <i class="fas fa-expand mr-2"></i>Expandir
                         </button>
-                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition" onclick="applyImageFilter('split')">
                             <i class="fas fa-cut mr-2"></i>Dividir
                         </button>
                     </div>
@@ -522,7 +522,7 @@
                                     <span class="text-red-400 font-bold">0</span>
                                 </div>
                             </div>
-                            <button class="btn-demo w-full mt-4 py-2 rounded-lg text-white text-sm">
+                            <button class="btn-demo w-full mt-4 py-2 rounded-lg text-white text-sm" onclick="downloadReport()">
                                 <i class="fas fa-download mr-2"></i> Baixar Relatório
                             </button>
                         </div>
@@ -806,7 +806,97 @@
             setTimeout(() => {
                 processing.classList.remove('active');
                 result.classList.add('active');
+                // Start music animation
+                animateMusicPlayer();
             }, 3000 + Math.random() * 2000);
+        }
+        
+        function applyImageFilter(filterType) {
+            const processing = document.getElementById('image-processing');
+            const result = document.getElementById('image-result');
+            
+            // Check if image is uploaded
+            const imageInput = document.getElementById('image-input');
+            if (!imageInput.files || imageInput.files.length === 0) {
+                alert('Por favor, faça upload de uma imagem primeiro');
+                return;
+            }
+            
+            processing.classList.add('active');
+            result.classList.remove('active');
+            
+            setTimeout(() => {
+                processing.classList.remove('active');
+                result.classList.add('active');
+                console.log(`Filter ${filterType} applied successfully!`);
+            }, 2000 + Math.random() * 2000);
+        }
+        
+        function downloadReport() {
+            // Create dummy report
+            const reportContent = `Relatório de Automação - LookingForward IA\n` +
+                `=====================================\n` +
+                `Data: ${new Date().toLocaleString()}\n` +
+                `Itens Processados: 1,000\n` +
+                `Tempo Total: 12.5s\n` +
+                `Eficiência: 98.7%\n` +
+                `Erros: 0\n` +
+                `Status: Concluído com sucesso`;
+            
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'relatorio-automacao.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function animateMusicPlayer() {
+            const progressBar = document.querySelector('#music-result .bg-gradient-to-r');
+            if (progressBar) {
+                let width = 0;
+                const interval = setInterval(() => {
+                    width += 2;
+                    progressBar.style.width = width + '%';
+                    if (width >= 100) {
+                        clearInterval(interval);
+                    }
+                }, 100);
+            }
+        }
+        
+        function shareLab() {
+            const shareUrl = window.location.href;
+            const shareText = 'Experimente o poder das IAs no LookingForward AI Lab! 🧪';
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'LookingForward AI Lab',
+                    text: shareText,
+                    url: shareUrl
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                const dummy = document.createElement('input');
+                document.body.appendChild(dummy);
+                dummy.value = shareUrl;
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                
+                // Show notification
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                notification.textContent = 'Link copiado para a área de transferência!';
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 3000);
+            }
         }
         
         function startAutomation() {
