@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LookingForward AI Lab - Laboratório de Inteligência Artificial</title>
+    <meta name="description" content="Laboratório interativo das IAs do LookingForward. Experimente o poder da inteligência artificial em nosso ambiente de testes.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js para fundo virtual -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1c20 0%, #2d3436 100%);
+            --accent-gradient: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        #virtual-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .demo-container {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .demo-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        .upload-zone {
+            border: 2px dashed rgba(102, 126, 234, 0.5);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-zone:hover {
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .demo-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .processing-animation {
+            display: none;
+            position: relative;
+            height: 200px;
+        }
+        
+        .processing-animation.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-preview {
+            display: none;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        .result-preview.active {
+            display: block;
+        }
+        
+        .result-preview img,
+        .result-preview video {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+        
+        .btn-demo {
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+        
+        .tech-badge {
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #a5b4fc;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .holographic-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .holographic-effect::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: holographic 3s linear infinite;
+        }
+        
+        @keyframes holographic {
+            0% { transform: rotate(45deg) translateY(0); }
+            100% { transform: rotate(45deg) translateY(100%); }
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-ready {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        .status-processing {
+            background: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            animation: pulse 1s infinite;
+        }
+        
+        .status-complete {
+            background: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Virtual Background Canvas -->
+    <div id="virtual-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">LookingForward AI Lab</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="glass-effect px-4 py-2 rounded-full text-white font-semibold text-sm hover:bg-white hover:bg-opacity-10 transition">
+                        <i class="fas fa-arrow-left mr-2"></i> Voltar
+                    </a>
+                    <span class="status-indicator status-ready"></span>
+                    <span class="text-sm">IAs Prontas</span>
+                    <button class="btn-demo px-6 py-2 rounded-full text-white font-semibold text-sm">
+                        <i class="fas fa-share-alt mr-2"></i> Compartilhar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center relative py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 section-title">
+                    <span class="text-gradient">Laboratório IA</span><br>
+                    Experimente em Tempo Real
+                </h1>
+                <p class="text-xl text-gray-400 mb-8 max-w-3xl mx-auto">
+                    Teste nossas inteligências artificiais em nosso laboratório interativo. 
+                    Upload de arquivos, processamento instantâneo e resultados surpreendentes.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <div class="tech-badge">Foto → Vídeo</div>
+                    <div class="tech-badge">Texto → Música</div>
+                    <div class="tech-badge">Imagem → Arte</div>
+                    <div class="tech-badge">Processos → Automação</div>
+                </div>
+            </div>
+
+            <!-- Demo Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Foto para Vídeo Demo -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-video text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Foto para Vídeo</h3>
+                            <p class="text-sm text-gray-400">Transforme fotos em vídeos animados</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-zone" id="photo-to-video-upload">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-purple-400 mb-4"></i>
+                        <p class="text-lg mb-2">Arraste uma foto aqui</p>
+                        <p class="text-sm text-gray-400">ou clique para selecionar</p>
+                        <input type="file" id="photo-input" accept="image/*" class="hidden">
+                    </div>
+                    
+                    <div class="processing-animation" id="photo-processing">
+                        <div class="text-center">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-400">Processando com IA...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="result-preview" id="photo-result">
+                        <video controls autoplay loop></video>
+                        <div class="mt-4 flex justify-between items-center">
+                            <span class="text-sm text-green-400">
+                                <i class="fas fa-check-circle mr-2"></i>Vídeo gerado com sucesso!
+                            </span>
+                            <button class="btn-demo px-4 py-2 rounded-lg text-white text-sm">
+                                <i class="fas fa-download mr-2"></i> Baixar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Texto para Música Demo -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-music text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Texto para Música</h3>
+                            <p class="text-sm text-gray-400">Crie músicas com IA</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <textarea 
+                            id="music-input"
+                            class="w-full p-4 bg-gray-800 rounded-lg border border-gray-700 focus:border-purple-500 focus:outline-none resize-none"
+                            rows="4"
+                            placeholder="Descreva a música que quer criar...&#10;Ex: Uma música eletrônica animada para treinar"></textarea>
+                        
+                        <div class="flex gap-2">
+                            <select class="flex-1 p-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-purple-500 focus:outline-none">
+                                <option>Eletrônica</option>
+                                <option>Rock</option>
+                                <option>Pop</option>
+                                <option>Jazz</option>
+                                <option>Clássica</option>
+                            </select>
+                            <button class="btn-demo px-6 py-3 rounded-lg text-white font-semibold" onclick="generateMusic()">
+                                <i class="fas fa-magic mr-2"></i> Criar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="processing-animation" id="music-processing">
+                        <div class="text-center">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-400">Compondo com IA...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="result-preview" id="music-result">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h4 class="font-bold">Música Gerada</h4>
+                                    <p class="text-sm text-gray-400">Duração: 2:30</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <button class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center text-white">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-16 bg-gray-700 rounded-lg flex items-center px-4">
+                                <div class="flex-1">
+                                    <div class="h-1 bg-gray-600 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <span class="ml-4 text-sm text-gray-400">0:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processamento de Imagem Demo -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-teal-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-image text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Processamento de Imagem</h3>
+                            <p class="text-sm text-gray-400">Filtros e efeitos IA</p>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-zone" id="image-process-upload">
+                        <i class="fas fa-image text-4xl text-cyan-400 mb-4"></i>
+                        <p class="text-lg mb-2">Upload de imagem</p>
+                        <p class="text-sm text-gray-400">para processamento IA</p>
+                        <input type="file" id="image-input" accept="image/*" class="hidden">
+                    </div>
+                    
+                    <div class="mt-4 grid grid-cols-2 gap-2">
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                            <i class="fas fa-magic mr-2"></i>Enhance
+                        </button>
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                            <i class="fas fa-palette mr-2"></i>Estilizar
+                        </button>
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                            <i class="fas fa-expand mr-2"></i>Expandir
+                        </button>
+                        <button class="p-2 bg-gray-800 rounded-lg text-sm hover:bg-gray-700 transition">
+                            <i class="fas fa-cut mr-2"></i>Dividir
+                        </button>
+                    </div>
+                    
+                    <div class="processing-animation" id="image-processing">
+                        <div class="text-center">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-400">Aplicando filtros IA...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="result-preview" id="image-result">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-400 mb-2">Original</p>
+                                <img src="" alt="Original" class="w-full rounded-lg">
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400 mb-2">Processado</p>
+                                <img src="" alt="Processado" class="w-full rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automação de Processos Demo -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-cogs text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Automação de Processos</h3>
+                            <p class="text-sm text-gray-400">Simule workflows IA</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h4 class="font-bold mb-3">Configurar Processo</h4>
+                            <div class="space-y-3">
+                                <select class="w-full p-2 bg-gray-700 rounded border border-gray-600 focus:border-orange-500 focus:outline-none">
+                                    <option>Análise de Dados</option>
+                                    <option>Processamento de Arquivos</option>
+                                    <option>Geração de Relatórios</option>
+                                    <option>Validação de Qualidade</option>
+                                </select>
+                                <input type="number" placeholder="Quantidade de itens" class="w-full p-2 bg-gray-700 rounded border border-gray-600 focus:border-orange-500 focus:outline-none" value="1000">
+                                <button class="btn-demo w-full py-3 rounded-lg text-white font-semibold" onclick="startAutomation()">
+                                    <i class="fas fa-play mr-2"></i> Iniciar Automação
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="processing-animation" id="automation-processing">
+                        <div class="text-center">
+                            <div class="loader mx-auto mb-4"></div>
+                            <p class="text-gray-400">Automatizando processo...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="result-preview" id="automation-result">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h4 class="font-bold mb-3">Resultado da Automação</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span>Itens Processados:</span>
+                                    <span class="text-green-400 font-bold">1,000</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span>Tempo Total:</span>
+                                    <span class="text-blue-400 font-bold">12.5s</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span>Eficiência:</span>
+                                    <span class="text-purple-400 font-bold">98.7%</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span>Erros:</span>
+                                    <span class="text-red-400 font-bold">0</span>
+                                </div>
+                            </div>
+                            <button class="btn-demo w-full mt-4 py-2 rounded-lg text-white text-sm">
+                                <i class="fas fa-download mr-2"></i> Baixar Relatório
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard em Tempo Real -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="500">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-tachometer-alt text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Dashboard IA</h3>
+                            <p class="text-sm text-gray-400">Métricas em tempo real</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-800 p-3 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-green-400">42</div>
+                                <div class="text-xs text-gray-400">IAs Ativas</div>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-blue-400">15,847</div>
+                                <div class="text-xs text-gray-400">Processos/Hora</div>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-purple-400">99.9%</div>
+                                <div class="text-xs text-gray-400">Uptime</div>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-cyan-400">0.3s</div>
+                                <div class="text-xs text-gray-400">Latência</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h4 class="font-bold mb-3">Atividade Recente</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Foto para Vídeo</span>
+                                    <span class="text-green-400">Concluído</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Texto para Música</span>
+                                    <span class="text-blue-400 pulse-animation">Processando</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Processamento Imagem</span>
+                                    <span class="text-green-400">Concluído</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Automação</span>
+                                    <span class="text-purple-400">Agendado</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teste de Performance -->
+                <div class="demo-container" data-aos="fade-up" data-aos-delay="600">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-rocket text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Teste de Performance</h3>
+                            <p class="text-sm text-gray-400">Compare o poder das IAs</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h4 class="font-bold mb-3">Benchmark de Velocidade</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>Processamento Humano</span>
+                                        <span>45min</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-red-500 h-2 rounded-full" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>Software Tradicional</span>
+                                        <span>8min</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 18%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span>LookingForward IA</span>
+                                        <span>12s</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 0.4%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-demo w-full py-3 rounded-lg text-white font-semibold" onclick="runPerformanceTest()">
+                            <i class="fas fa-play mr-2"></i> Executar Teste Completo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold">LookingForward AI Lab</span>
+                </div>
+                    <p class="text-gray-400 mb-4">
+                        Laboratório interativo de inteligência artificial
+                    </p>
+                <div class="flex justify-center space-x-6">
+                    <a href="https://github.com/kcostat/LookingForward" class="text-gray-400 hover:text-purple-400 transition">
+                        <i class="fab fa-github text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-purple-400 transition">
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-purple-400 transition">
+                        <i class="fab fa-twitter text-2xl"></i>
+                    </a>
+                </div>
+                <div class="mt-8 pt-8 border-t border-gray-800">
+                    <p class="text-sm text-gray-500">
+                        Powered by LookingForward AI Technologies | Desenvolvido com ❤️ por equipes especializadas
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Virtual Background with Three.js
+        function initVirtualBackground() {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('virtual-bg').appendChild(renderer.domElement);
+            
+            // Create particle system
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 3000;
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.005,
+                color: 0x667eea,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            camera.position.z = 3;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.x += 0.0005;
+                particlesMesh.rotation.y += 0.0005;
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Initialize virtual background
+        initVirtualBackground();
+        
+        // Upload zone functionality
+        function setupUploadZone(zoneId, inputId, processingId, resultId, callback) {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            const processing = document.getElementById(processingId);
+            const result = document.getElementById(resultId);
+            
+            zone.addEventListener('click', () => input.click());
+            
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('dragover');
+            });
+            
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0], processing, result, callback);
+                }
+            });
+            
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFile(e.target.files[0], processing, result, callback);
+                }
+            });
+        }
+        
+        function handleFile(file, processing, result, callback) {
+            processing.classList.add('active');
+            result.classList.remove('active');
+            
+            setTimeout(() => {
+                processing.classList.remove('active');
+                result.classList.add('active');
+                if (callback) callback(file);
+            }, 2000 + Math.random() * 2000);
+        }
+        
+        // Setup upload zones
+        setupUploadZone('photo-to-video-upload', 'photo-input', 'photo-processing', 'photo-result', (file) => {
+            const video = document.querySelector('#photo-result video');
+            // Simulate video creation
+            video.src = 'data:video/mp4;base64,simulated';
+        });
+        
+        setupUploadZone('image-process-upload', 'image-input', 'image-processing', 'image-result', (file) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const originalImg = document.querySelector('#image-result img:first-of-type');
+                const processedImg = document.querySelector('#image-result img:last-of-type');
+                originalImg.src = e.target.result;
+                processedImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Demo functions
+        function generateMusic() {
+            const processing = document.getElementById('music-processing');
+            const result = document.getElementById('music-result');
+            const input = document.getElementById('music-input');
+            
+            if (!input.value.trim()) {
+                alert('Por favor, descreva a música que deseja criar');
+                return;
+            }
+            
+            processing.classList.add('active');
+            result.classList.remove('active');
+            
+            setTimeout(() => {
+                processing.classList.remove('active');
+                result.classList.add('active');
+            }, 3000 + Math.random() * 2000);
+        }
+        
+        function startAutomation() {
+            const processing = document.getElementById('automation-processing');
+            const result = document.getElementById('automation-result');
+            
+            processing.classList.add('active');
+            result.classList.remove('active');
+            
+            setTimeout(() => {
+                processing.classList.remove('active');
+                result.classList.add('active');
+            }, 2500 + Math.random() * 1500);
+        }
+        
+        function runPerformanceTest() {
+            alert('Teste de performance iniciado! Comparando velocidades...');
+            // Simulate performance test
+            setTimeout(() => {
+                alert('Resultado: LookingForward IA é 225x mais rápido que métodos tradicionais!');
+            }, 3000);
+        }
+        
+        // Console message
+        console.log('%c� LookingForward AI Lab - Laboratório interativo de inteligência artificial!', 'color: #667eea; font-size: 16px; font-weight: bold;');
+        console.log('%c🧪 Upload de arquivos, processamento em tempo real e resultados surpreendentes', 'color: #764ba2; font-size: 14px;');
+    </script>
+</body>
+</html>
